@@ -51,7 +51,7 @@ Round quantities up to LCSC's minimum order. A couple of spare terminals and loo
 (the footprint is the Phoenix MKDS 5.08 one).
 
 ## Ordering (JLCPCB / PCBWay)
-- Upload `fab/shunt-board-gerbers.zip`. 2 layers, 96 × 82 mm, 1.6 mm, **2 oz outer copper**.
+- Upload `fab/shunt-board-gerbers.zip`. 2 layers, 96 × 82 mm, 1.6 mm, 1 oz copper (fine up to 20 A peaks; 2 oz is optional headroom for long runs at 20 A).
 - Hand assembly is easiest. If you want SMT assembly, use `fab/bom-<variant>.csv` +
   `fab/shunt-board-cpl.csv` (one order per variant).
 

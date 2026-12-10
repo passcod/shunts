@@ -400,7 +400,7 @@ for i, v in enumerate(VARIANTS):
     for b, s_ in zip(cols, (v[1], v[2], v[3], v[4])):
         btext(s_, b, ty + 2.0 + i * 1.9, 0.8)
 notes = ["2512 shunt in pos A. A+B in parallel", "for more power (2x value each).",
-         "P = I^2 x R.  2oz copper.", "LOW-SIDE ONLY: scope gnd = SENSE-"]
+         "P = I^2 x R.  1oz copper.", "LOW-SIDE ONLY: scope gnd = SENSE-"]
 for i, s_ in enumerate(notes):
     btext(s_, 55.0, 35.5 + i * 1.7, 0.8)
 btext("LOW-SIDE KELVIN SHUNT BREAKOUT v1", W / 2, 58.5, 1.3, True, just="center")
