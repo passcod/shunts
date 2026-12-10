@@ -1,7 +1,6 @@
 # Low-side Kelvin shunt breakout
 
 One generic board, made 5 times, each populated with a different 2512 shunt.
-Write the value on the big white silk box and stick it on the pegboard.
 
 ![front](docs/front.png)
 
