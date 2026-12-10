@@ -20,25 +20,33 @@ Write the value on the big white silk box and stick it on the pegboard.
 - 2 × M5 non-plated holes, 76.2 mm apart (3 × 1" pegboard pitch).
 
 ## Shunt variants (R1, position A)
-| R | Scale | Max | LCSC | Part |
-|---|---|---|---|---|
-| 1 Ω | 1 V/A | 1 A | C5127856 | Milliohm HoLRT2512-2W-1R-1% |
-| 100 mΩ | 100 mV/A | 3 A | C500724 | Milliohm GX2512-2W-100mR-1% |
-| 50 mΩ | 50 mV/A | 5 A | C375690 | YAGEO PA2512FKE7W0R05E |
-| 10 mΩ | 10 mV/A | 10 A | C2903468 | Milliohm HoJLR2512-3W-10mR-1% |
-| 5 mΩ | 5 mV/A | 20 A | C500739 | Milliohm LR2512D-3W-5mR-1% |
+One board per value, so order **1 of each** (LCSC usually sells these in packs of 5–10,
+so the extras are spares or a second set for position B).
+
+| R | Scale | Max | Qty (5-board set) | LCSC | Part |
+|---|---|---|---|---|---|
+| 1 Ω | 1 V/A | 1 A | 1 | C5127856 | Milliohm HoLRT2512-2W-1R-1% |
+| 100 mΩ | 100 mV/A | 3 A | 1 | C500724 | Milliohm GX2512-2W-100mR-1% |
+| 50 mΩ | 50 mV/A | 5 A | 1 | C375690 | YAGEO PA2512FKE7W0R05E |
+| 10 mΩ | 10 mV/A | 10 A | 1 | C2903468 | Milliohm HoJLR2512-3W-10mR-1% |
+| 5 mΩ | 5 mV/A | 20 A | 1 | C500739 | Milliohm LR2512D-3W-5mR-1% |
 
 Position B is in parallel with A. Use it for more power, e.g. 2 × 10 mΩ = 5 mΩ / 6 W.
 Note the 1 Ω board drops 1 V at 1 A, so it's best for MCU-level currents.
 
 ## Other parts
-| Ref | Part | LCSC |
-|---|---|---|
-| J1, J2 | 5.08 mm 2P screw terminal, Kefa KF128-5.08-2P (24 A) | C474952 |
-| J5 / J6 | Cliff FCR7350B (black) / FCR7350R (red) PCB banana | search LCSC for "FCR7350" |
-| J7 | TE 1-1478035-0 right-angle BNC | C5172458 |
-| TP1 / TP2 | Keystone 5010 (red) / 5011 (black) | C2906765 / C238127 |
-| J3, J4, J8 | 1×2 2.54 mm pin header | any |
+| Ref | Part | Per board | For 5 boards | LCSC |
+|---|---|---|---|---|
+| J1, J2 | 5.08 mm 2P screw terminal, Kefa KF128-5.08-2P (24 A) | 2 | 10 | C474952 |
+| J5 | Cliff FCR7350B PCB banana socket (black) | 1 | 5 | search LCSC for "FCR7350B" |
+| J6 | Cliff FCR7350R PCB banana socket (red) | 1 | 5 | search LCSC for "FCR7350R" |
+| J7 | TE 1-1478035-0 right-angle BNC | 1 | 5 | C5172458 |
+| TP1 | Keystone 5010 test loop (red) | 1 | 5 | C2906765 |
+| TP2 | Keystone 5011 test loop (black) | 1 | 5 | C238127 |
+| J3, J4, J8 | 1×2 2.54 mm pin header | 3 | 15 (or snap from one 1×40 strip) | any |
+
+Not parts: M3 screws for the lug holes (optional) and M5 screws for the pegboard holes.
+Round quantities up to LCSC's minimum order. A couple of spare terminals and loops are cheap insurance.
 
 **Check before ordering:** stock levels, and that the KF128 pins fit the 1.3 mm drill
 (the footprint is the Phoenix MKDS 5.08 one).
