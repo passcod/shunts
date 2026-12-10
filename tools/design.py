@@ -20,7 +20,7 @@ MID_BOT = 51.5             # bottom of GND / LOAD- pours
 MEAS_TOP = 53.0            # top of SENSE- plane in measurement area
 SPLIT_X = 48.0             # GND (left) / LOAD- (right) split
 SHUNT = (48.0, 30.0)
-M5_Y = 41.0
+M5_Y = 46.0               # below the write-in rows
 M5_X = (W - 76.2) / 2      # 76.2 mm = 3 x 1" pegboard pitch
 
 # Nets

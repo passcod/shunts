@@ -115,7 +115,7 @@ for c in COMPONENTS:
     fps[c["ref"]] = fp
 
 # reference designators: small and tucked in
-for ref, (dx, dy) in {"R1": (0, -6.2), "J1": (0, 9.2), "J2": (0, 9.2), "J5": (-7.5, 0), "J6": (7.5, 0), "J7": (-8.2, -2),
+for ref, (dx, dy) in {"R1": (0, -6.2), "J1": (0, 9.2), "J2": (0, 9.2 - 5.08), "J5": (-7.5, 0), "J6": (7.5, 0), "J7": (-8.2, -2),
                       "TP1": (0, -2.6), "TP2": (0, -2.6)}.items():
     fp = fps[ref]
     t = fp.Reference()
@@ -231,10 +231,12 @@ def bbox_local(fp, margin):
 
 for fp in fps.values():
     avoid.append(bbox_local(fp, 0.9))
-BOX = (15.0, 23.5, 41.0, 49.0)
+BOX = (17.0, 22.0, 41.0, 43.0)      # write-in rows (front, mirrored on back)
+ROWS = [("VALUE", 22.0, 28.4), ("mV/A", 29.3, 35.7), ("MAX A", 36.6, 43.0)]
+ROW_LBL = (9.5, 22.0, 17.0, 43.0)   # row labels left of the box
 BACK_TBL = (13.0, 20.5, 42.0, 43.0)      # write-in box (front) and back
-TEXT_R = (54.0, 21.5, 82.5, 50.0)   # instructions block
-avoid += [BOX, TEXT_R, BACK_TBL, (sx - 5.5, sy - 7, sx + 5.5, MID_BOT + 1)]
+TEXT_R = (54.0, 21.5, 88.0, 50.0)   # instructions block
+avoid += [BOX, ROW_LBL, TEXT_R, BACK_TBL, (sx - 5.5, sy - 7, sx + 5.5, MID_BOT + 1)]
 
 
 def free(x, y):
@@ -345,8 +347,9 @@ arrow(FS, (sx + 6.0, 20.2), (sx - 6.0, 20.2))
 text(FS, "I", sx, 19.0, 1.0, True)
 
 # write-in box
-gfx_rect(FS, *BOX, filled=True)
-text(FS, "VALUE  /  mV per A  /  MAX A", (BOX[0] + BOX[2]) / 2, BOX[1] - 1.2, 0.9)
+for lbl, y0, y1 in ROWS:
+    gfx_rect(FS, BOX[0], y0, BOX[2], y1, filled=True)
+    text(FS, lbl, BOX[0] - 0.8, (y0 + y1) / 2, 1.0, True, just="right")
 
 # instructions
 lines = [("LOW-SIDE ONLY", 1.5, True),
@@ -386,8 +389,9 @@ def btext(s, b, y, size=0.9, bold=False, just="left"):
     return text(BS, s, W - b, y, size, bold, just=just)
 
 
-gfx_rect(BS, W - BOX[2], BOX[1], W - BOX[0], BOX[3], filled=True)
-btext("VALUE  /  mV per A  /  MAX A", (BOX[0] + BOX[2]) / 2, BOX[1] - 1.2, just="center")
+for lbl, y0, y1 in ROWS:
+    gfx_rect(BS, W - BOX[2], y0, W - BOX[0], y1, filled=True)
+    btext(lbl, BOX[0] - 0.8, (y0 + y1) / 2, 1.0, True, just="right")
 cols = [55.0, 61.5, 70.0, 75.0]
 ty = 22.0
 for b, h in zip(cols, ("R", "SCALE", "MAX", "LCSC")):
@@ -400,6 +404,7 @@ notes = ["2512 shunt in pos A. A+B in parallel", "for more power (2x value each)
 for i, s_ in enumerate(notes):
     btext(s_, 55.0, 35.5 + i * 1.7, 0.8)
 btext("LOW-SIDE KELVIN SHUNT BREAKOUT v1", W / 2, 58.5, 1.3, True, just="center")
+btext("github.com/passcod/shunts", W / 2, 61.0, 1.0, just="center")
 text(BS, "PSU", 17.0, 18.0, 1.3, True)
 text(BS, "LOAD", W - 17.0, 18.0, 1.3, True)
 
