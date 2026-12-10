@@ -31,7 +31,7 @@ board.SetFileName(OUT)
 ds = board.GetDesignSettings()
 ds.SetCopperLayerCount(2)
 ds.m_TrackMinWidth = pcbnew.FromMM(0.2)
-ds.m_ViasMinSize = pcbnew.FromMM(0.6)
+ds.m_ViasMinSize = pcbnew.FromMM(0.45)  # JLCPCB cheapest tier: 0.3 drill / 0.45 pad
 ds.m_MinThroughDrill = pcbnew.FromMM(0.3)
 ds.m_CopperEdgeClearance = pcbnew.FromMM(0.3)
 ds.m_HoleToHoleMin = pcbnew.FromMM(0.5)
@@ -171,11 +171,15 @@ for L in (F, B):
 
 # SENSE- measurement plane on the back, sense tabs at the bottom edge
 zone(SN, B, rect(0, MEAS_TOP, W, H), priority=0)
-TAB_P = (66.0, 74.0)
-TAB_N = (78.0, 86.0)
+# Croc-clip tabs: exposed copper on both sides, deep enough for clip teeth.
+TAB_V = (41.0, 0.0, 55.0, 6.0)        # V+ top edge
+TAB_G = (0.0, 17.0, 9.0, 33.0)        # GND left edge
+TAB_L = (W - 9.0, 17.0, W, 33.0)      # LOAD- right edge
+TAB_P = (65.0, 74.0, 75.0, H)         # SENSE+ bottom edge
+TAB_N = (W - 9.0, 69.0, W, H)         # SENSE- / scope ground, bottom-right corner
 for L in (F, B):
-    zone(SP, L, rect(TAB_P[0], H - 3.5, TAB_P[1], H), priority=5)
-zone(SN, F, rect(TAB_N[0], H - 3.5, TAB_N[1], H), priority=5)
+    zone(SP, L, rect(*TAB_P), priority=5)
+zone(SN, F, rect(*TAB_N), priority=5)
 
 # ---------------------------------------------------------------- tracks
 
@@ -211,11 +215,11 @@ via(SN, XN, 54.0)
 bnc = fps["J7"].GetPosition()
 track(SP, F, [(20.0, 74.5), (20.0, YBUS), (86.0, YBUS), (90.0, YBUS), (90.0, 62.0)])
 track(SP, F, [(57.55, YBUS), (57.55, 67.9)])
-track(SP, F, [(72.0, YBUS), (72.0, 64.0), (70.0, H - 2.5)])
-for x in (68.0, 72.0):
-    via(SP, x, H - 1.75)
-for x in (80.0, 84.0):
-    via(SN, x, H - 1.75)
+track(SP, F, [(72.0, YBUS), (72.0, 64.0), (70.0, 76.0)])
+for x in (67.0, 73.0):
+    via(SP, x, 75.5)
+for x in (W - 7.0, W - 2.0):
+    via(SN, x, 70.5)
 
 # ---------------------------------------------------------------- stitching vias
 avoid = []  # (x0,y0,x1,y1) board-local
@@ -236,7 +240,7 @@ ROWS = [("VALUE", 22.0, 28.4), ("mV/A", 29.3, 35.7), ("MAX A", 36.6, 43.0)]
 ROW_LBL = (9.5, 22.0, 17.0, 43.0)   # row labels left of the box
 BACK_TBL = (13.0, 20.5, 42.0, 43.0)      # write-in box (front) and back
 TEXT_R = (54.0, 21.5, 88.0, 50.0)   # instructions block
-avoid += [BOX, ROW_LBL, TEXT_R, BACK_TBL, (sx - 5.5, sy - 7, sx + 5.5, MID_BOT + 1)]
+avoid += [TAB_V, TAB_G, TAB_L, BOX, ROW_LBL, TEXT_R, BACK_TBL, (sx - 5.5, sy - 7, sx + 5.5, MID_BOT + 1)]
 
 
 def free(x, y):
@@ -317,16 +321,12 @@ def text(layer, s, x, y, size=1.2, bold=False, just="center", mirror=None, knock
 FS, BS = pcbnew.F_SilkS, pcbnew.B_SilkS
 
 # croc-clip edge tabs: exposed copper on both sides
-TAB_V = (41.0, 55.0)
 for m in (pcbnew.F_Mask, pcbnew.B_Mask):
-    gfx_rect(m, TAB_V[0], 0, TAB_V[1], 2.6)                # V+ top edge
-    gfx_rect(m, 0, 17.0, 2.6, 33.0)                        # GND left edge
-    gfx_rect(m, W - 2.6, 17.0, W, 33.0)                    # LOAD- right edge
-    gfx_rect(m, TAB_P[0], H - 3.5, TAB_P[1], H)            # SENSE+ bottom
-    gfx_rect(m, TAB_N[0], H - 3.5, TAB_N[1], H)            # SENSE- bottom
+    for t in (TAB_V, TAB_G, TAB_L, TAB_P, TAB_N):
+        gfx_rect(m, *t)
 
 # ---- front silk
-text(FS, "V+ PASS-THROUGH", 48.0, 5.4, 0.9, True)
+text(FS, "V+ PASS-THROUGH", 48.0, 7.6, 0.9, True)
 text(FS, "PSU", 17.0, 1.6, 1.3, True)
 text(FS, "LOAD", W - 17.0, 1.6, 1.3, True)
 text(FS, "+", 23.6, 7.0, 1.4, True)
@@ -339,8 +339,8 @@ text(FS, "+", W - 29.2, 7.0, 1.0, True)
 text(FS, "-", W - 29.2, 9.54, 1.0, True)
 text(FS, "<2A", 27.0, 12.2, 0.8)
 text(FS, "<2A", 69.0, 12.2, 0.8)
-text(FS, "GND", 4.6, 25.0, 1.0, True).SetTextAngle(pcbnew.EDA_ANGLE(90, pcbnew.DEGREES_T))
-text(FS, "LOAD-", W - 4.6, 25.0, 1.0, True).SetTextAngle(pcbnew.EDA_ANGLE(90, pcbnew.DEGREES_T))
+text(FS, "GND", 4.5, 15.5, 0.9, True)
+text(FS, "LOAD-", W - 4.5, 15.5, 0.9, True)
 text(FS, "GND", sx - 6.8, 20.2, 1.0, True, just="right")
 text(FS, "LOAD-", sx + 6.8, 20.2, 1.0, True, just="left")
 arrow(FS, (sx + 6.0, 20.2), (sx - 6.0, 20.2))
@@ -380,8 +380,9 @@ text(FS, "+", 69.0, 64.0, 1.4, True)
 text(FS, "-", 83.0, 64.0, 1.4, True)
 text(FS, "+", 92.2, 62.0, 1.0, True)
 text(FS, "-", 92.2, 64.54, 1.0, True)
-text(FS, "S+", 70.0, H - 4.6, 0.9, True)
-text(FS, "S- (scope gnd)", 82.0, H - 4.6, 0.9, True)
+text(FS, "S+", 70.0, 72.6, 0.9, True)
+text(FS, "S-", W - 9.8, 74.4, 0.9, True, just="right")
+text(FS, "SCOPE GND", W - 9.8, 76.2, 0.9, True, just="right")
 
 # ---- back silk: write-in box + variant table + notes
 # On the back, "b" is the x position as seen when looking at the back side.
