@@ -1,0 +1,12 @@
+Comment,Designator,Footprint,LCSC,MPN
+"50 mΩ shunt (50 mV/A, 5 A max)",R1,"2512 (Kelvin, position A)",C375690,YAGEO PA2512FKE7W0R05E (2W)
+SUPPLY (PSU),J1,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",C474952,KF128-5.08-2P (24A)
+LOAD,J2,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",C474952,KF128-5.08-2P (24A)
+SUPPLY 0.1in,J3,PinHeader_1x02_P2.54mm_Vertical,,generic 2.54mm 1x2 pin header
+LOAD 0.1in,J4,PinHeader_1x02_P2.54mm_Vertical,,generic 2.54mm 1x2 pin header
+SENSE- banana (black),J5,Banana_Cliff_FCR7350B_S16N-PC_Horizontal,,Cliff FCR7350B (S16N-PC)
+SENSE+ banana (red),J6,Banana_Cliff_FCR7350R_S16N-PC_Horizontal,,Cliff FCR7350R (S16N-PC)
+BNC (SENSE),J7,BNC_TEConnectivity_1478035_Horizontal,C5172458,TE 1-1478035-0
+SENSE 0.1in,J8,PinHeader_1x02_P2.54mm_Vertical,,generic 2.54mm 1x2 pin header
+SENSE+ (red loop),TP1,TestPoint_Keystone_5010-5014_Multipurpose,C2906765,Keystone 5010
+SENSE- (black loop),TP2,TestPoint_Keystone_5010-5014_Multipurpose,C238127,Keystone 5011

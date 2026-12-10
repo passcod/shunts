@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "ShuntBoard")(type "KiCad")(uri "${KIPRJMOD}/ShuntBoard.pretty")(options "")(descr "Project footprints"))
+)
