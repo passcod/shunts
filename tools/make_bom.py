@@ -7,7 +7,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from design import COMPONENTS, VARIANTS  # noqa: E402
 
 out = sys.argv[1] if len(sys.argv) > 1 else "fab"
-parts = [c for c in COMPONENTS if c["ref"] != "R1" and not c["ref"].startswith("H")]
+parts = [c for c in COMPONENTS
+         if c["ref"] != "R1" and not c["ref"].startswith("H") and c.get("bom") is not False]
 for key, val, scale, imax, lcsc, mpn in VARIANTS:
     with open(os.path.join(out, f"bom-{key}.csv"), "w", newline="") as f:
         w = csv.writer(f)

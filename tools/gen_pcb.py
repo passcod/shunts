@@ -115,7 +115,7 @@ for c in COMPONENTS:
     fps[c["ref"]] = fp
 
 # reference designators: small and tucked in
-for ref, (dx, dy) in {"R1": (0, -6.2), "J1": (0, 9.2), "J2": (0, 9.2 - 5.08), "J5": (-7.5, 0), "J6": (7.5, 0), "J7": (-8.2, -2),
+for ref, (dx, dy) in {"R1": (0, -6.2), "J1": (0, 9.2), "J2": (0, 9.2 - 5.08), "J5": (-7.5, 0), "J6": (7.5, 0), "J9": (-4.8, 0), "J10": (4.8, 0), "J7": (-8.2, -2),
                       "TP1": (0, -2.6), "TP2": (0, -2.6)}.items():
     fp = fps[ref]
     t = fp.Reference()
@@ -214,7 +214,7 @@ via(SN, XN, 54.0)
 # SENSE+ bus to every output
 bnc = fps["J7"].GetPosition()
 track(SP, F, [(20.0, 74.5), (20.0, YBUS), (86.0, YBUS), (90.0, YBUS), (90.0, 62.0)])
-track(SP, F, [(57.55, YBUS), (57.55, 67.9)])
+track(SP, F, [(57.55, YBUS), (57.55, 77.5)])
 track(SP, F, [(72.0, YBUS), (72.0, 64.0), (70.0, 76.0)])
 for x in (67.0, 73.0):
     via(SP, x, 75.5)
@@ -369,13 +369,14 @@ for s, sz, bd in lines:
     yy += sz * 1.75
 
 # measurement area
-text(FS, "LOW-SIDE KELVIN SHUNT  v1", 3.0, 59.5, 1.2, True, just="left")
+text(FS, "LOW-SIDE KELVIN SHUNT  v2", 3.0, 59.5, 1.2, True, just="left")
 text(FS, "SENSE OUTPUTS", 3.0, 62.0, 0.9, just="left")
 text(FS, "BNC 1x", 20.0, 66.0, 1.0, True)
 text(FS, "SENSE-", 38.5, 60.6, 1.0, True)
 text(FS, "SENSE+", 57.55, 60.6, 1.0, True)
 text(FS, "COM", 38.5, 58.6, 0.8)
 text(FS, "mV", 57.55, 58.6, 0.8)
+text(FS, "or plug in direct", 48.0, 77.5, 0.8)
 text(FS, "+", 69.0, 64.0, 1.4, True)
 text(FS, "-", 83.0, 64.0, 1.4, True)
 text(FS, "+", 92.2, 62.0, 1.0, True)
@@ -404,7 +405,7 @@ notes = ["2512 shunt in pos A. A+B in parallel", "for more power (2x value each)
          "P = I^2 x R.  1oz copper.", "LOW-SIDE ONLY: scope gnd = SENSE-"]
 for i, s_ in enumerate(notes):
     btext(s_, 55.0, 35.5 + i * 1.7, 0.8)
-btext("LOW-SIDE KELVIN SHUNT BREAKOUT v1", W / 2, 58.5, 1.3, True, just="center")
+btext("LOW-SIDE KELVIN SHUNT BREAKOUT v2", W / 2, 58.5, 1.3, True, just="center")
 btext("github.com/passcod/shunts", W / 2, 61.0, 1.0, just="center")
 text(BS, "PSU", 17.0, 18.0, 1.3, True)
 text(BS, "LOAD", W - 17.0, 18.0, 1.3, True)

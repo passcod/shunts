@@ -3,8 +3,8 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "J2","LOAD","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",129.000000,-52.080000,90.000000,top
 "J3","SUPPLY 0.1in","PinHeader_1x02_P2.54mm_Vertical",77.000000,-47.000000,0.000000,top
 "J4","LOAD 0.1in","PinHeader_1x02_P2.54mm_Vertical",119.000000,-47.000000,0.000000,top
-"J5","SENSE- banana (black)","Banana_Cliff_FCR7350B_S16N-PC_Horizontal",88.500000,-107.900000,90.000000,top
-"J6","SENSE+ banana (red)","Banana_Cliff_FCR7350R_S16N-PC_Horizontal",107.550000,-107.900000,90.000000,top
+"J5","SENSE- banana (black)","Banana_Jack_1Pin",88.500000,-107.500000,0.000000,top
+"J6","SENSE+ banana (red)","Banana_Jack_1Pin",107.550000,-107.500000,0.000000,top
 "J7","BNC (SENSE)","BNC_TEConnectivity_1478035_Horizontal",70.000000,-114.500000,180.000000,top
 "J8","SENSE 0.1in","PinHeader_1x02_P2.54mm_Vertical",140.000000,-102.000000,0.000000,top
 "R1","R_Shunt (see table)","R_Shunt_2512_Dual_Kelvin",98.000000,-70.000000,180.000000,top

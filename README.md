@@ -2,6 +2,10 @@
 
 One generic board, made 5 times, each populated with a different 2512 shunt.
 
+This is **v2** (not yet ordered). The v1 boards that were ordered are tagged
+[`jlcpcb-order-20261210`](../../tree/jlcpcb-order-20261210). v2 swaps the expensive
+right-angle Cliff banana sockets for cheap panel-mount sockets plus a bare 4 mm hole pair.
+
 ![front](docs/front.png)
 
 ## How to use it
@@ -10,8 +14,9 @@ One generic board, made 5 times, each populated with a different 2512 shunt.
 - Sense voltage = I × R, taken through Kelvin taps (pads 2/3 of R1) so terminal and
   copper resistance are not measured.
 - Scope ground = SENSE− = PSU−. Never clip the scope ground to V+.
-- Outputs (all on SENSE+/SENSE−): 4 mm banana pair at 19.05 mm (multimeter, dual plug fits),
-  BNC (vertical TE 1337445 on v1, see below), red/black Keystone loops (probe hook + croc ground), 0.1" header,
+- Outputs (all on SENSE+/SENSE−): 4 mm panel banana sockets at 19.05 mm (multimeter, dual plug fits),
+  a second 19.05 mm pair of bare 4 mm plated holes that a sprung banana plug pushes straight into,
+  BNC (vertical TE 1337445, see below), red/black Keystone loops (probe hook + croc ground), 0.1" header,
   and bare-copper croc tabs on the bottom edge.
 - Load side extras: croc tabs (V+ top, GND left, LOAD− right), M3 plated lug holes,
   0.1" headers (≤ 2 A), strain-relief hole pairs in front of the screw terminals
@@ -37,21 +42,29 @@ Note the 1 Ω board drops 1 V at 1 A, so it's best for MCU-level currents.
 | Ref | Part | Per board | For 5 boards | LCSC |
 |---|---|---|---|---|
 | J1, J2 | 5.08 mm 2P screw terminal, Kefa KF128-5.08-2P (24 A) | 2 | 10 | C474952 |
-| J5 | Cliff FCR7350B PCB banana socket (black) | 1 | 5 | search LCSC for "FCR7350B" |
-| J6 | Cliff FCR7350R PCB banana socket (red) | 1 | 5 | search LCSC for "FCR7350R" |
+| J5 | 4 mm panel-mount banana socket, black (M6 thread) | 1 | 5 | C7419315 (check thread) |
+| J6 | 4 mm panel-mount banana socket, red (M6 thread) | 1 | 5 | C7419314 (check thread) |
+| J9, J10 | bare 4 mm plated holes, nothing to fit | 0 | 0 | none |
 | J7 | TE 1337445 straight (vertical) 50 Ω PCB BNC | 1 | 5 | n/a (bought from element14) |
 | TP1 | Keystone 5010 test loop (red) | 1 | 5 | C2906765 |
 | TP2 | Keystone 5011 test loop (black) | 1 | 5 | C238127 |
 | J3, J4, J8 | 1×2 2.54 mm pin header | 3 | 15 (or snap from one 1×40 strip) | any |
 
-**BNC (J7):** the v1 footprint was drawn for the right-angle TE 1-1478035-0, which is now
+**Banana sockets (J5, J6):** cheap threaded panel sockets (the bench-PSU kind), mounted
+pointing up through a 6.1 mm plated hole with a 10 mm copper ring. The nut clamps the socket
+onto the ring, which makes the contact; add the solder lug underneath for a firmer joint.
+The footprint suits **M6** threads, which is the most common size but not universal. Check the
+thread on the datasheet of the part you buy. An M5 part will fit loose (use a washer); anything
+bigger than M6 needs the hole drilled out.
+
+**BNC (J7):** the footprint was drawn for the right-angle TE 1-1478035-0, which is now
 obsolete. The vertical TE 1337445 fits the same holes: its 4 posts sit on a 10.10 mm square
 (footprint 10.05 mm, 1.5 mm holes, 0.85 mm square posts) and its 1.0 mm centre pin goes in the
-1.1 mm centre hole. On v1 the BNC points up off the board, not out of the bottom edge.
-For a right-angle BNC in v2, switch to the Amphenol RF B6252HB-NPP3G-50 (KiCad footprint
+1.1 mm centre hole. It points up off the board, not out of the bottom edge.
+For a right-angle BNC in a later version, switch to the Amphenol RF B6252HB-NPP3G-50 (KiCad footprint
 `Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal`; Farnell 1076295, CPC CN20171).
-Its pinout is different, so it does not fit the v1 holes.
-The `fab/bom-*.csv` files still list the obsolete TE part for J7; use the TE 1337445 instead.
+Its pinout is different, so it does not fit the current holes.
+The `fab/bom-*.csv` files list the obsolete TE part for J7; use the TE 1337445 instead.
 
 Not parts: M3 screws for the lug holes (optional) and M5 screws for the pegboard holes.
 Round quantities up to LCSC's minimum order. A couple of spare terminals and loops are cheap insurance.

@@ -71,7 +71,7 @@ def main():
         Y = y0 + (i // cols) * dy
         _, pins = libs[c["lib"]]
         o = [f'  (symbol (lib_id "{c["lib"]}") (at {X:.2f} {Y:.2f} 0) (unit 1)\n'
-             f'    (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced)\n'
+             f'    (in_bom {"no" if c.get("bom") is False else "yes"}) (on_board yes) (dnp no) (fields_autoplaced)\n'
              f'    (uuid {c["uuid"]})\n']
         o.append(prop("Reference", c["ref"], X + 5, Y - 3))
         o.append(prop("Value", c["value"], X + 5, Y - 0.5, size=1.0))

@@ -29,8 +29,8 @@ VP, GND, LN, SP, SN = "V+", "GND", "LOAD-", "SENSE+", "SENSE-"
 LIB_FP = "/usr/share/kicad/footprints"
 FP_TB = ("TerminalBlock_Phoenix", "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
 FP_HDR = ("Connector_PinHeader_2.54mm", "PinHeader_1x02_P2.54mm_Vertical")
-FP_BAN_R = ("Connector", "Banana_Cliff_FCR7350R_S16N-PC_Horizontal")
-FP_BAN_B = ("Connector", "Banana_Cliff_FCR7350B_S16N-PC_Horizontal")
+FP_BAN = ("Connector", "Banana_Jack_1Pin")          # panel-mount socket through a 6.1 mm plated hole
+FP_BAN_BARE = ("ShuntBoard", "Banana_Bare_4mm")    # plug straight into a plated hole
 FP_BNC = ("Connector_Coaxial", "BNC_TEConnectivity_1478035_Horizontal")
 FP_TP = ("TestPoint", "TestPoint_Keystone_5010-5014_Multipurpose")
 FP_M3PAD = ("MountingHole", "MountingHole_3.2mm_M3_Pad_Via")
@@ -56,10 +56,16 @@ COMPONENTS = [
          nets={"1": VP, "2": GND}, pos=(27.0, 7.0, 0), fields={"MPN": "generic 2.54mm 1x2 pin header"}),
     dict(ref="J4", lib="Connector_Generic:Conn_01x02", fp=FP_HDR, value="LOAD 0.1in",
          nets={"1": VP, "2": LN}, pos=(69.0, 7.0, 0), fields={"MPN": "generic 2.54mm 1x2 pin header"}),
-    dict(ref="J5", lib="Connector:Conn_01x01_Socket", fp=FP_BAN_B, value="SENSE- banana (black)",
-         nets={"1": SN}, pos=(38.5, 67.9, 90), fields={"MPN": "Cliff FCR7350B (S16N-PC)"}),
-    dict(ref="J6", lib="Connector:Conn_01x01_Socket", fp=FP_BAN_R, value="SENSE+ banana (red)",
-         nets={"1": SP}, pos=(38.5 + 19.05, 67.9, 90), fields={"MPN": "Cliff FCR7350R (S16N-PC)"}),
+    dict(ref="J5", lib="Connector:Conn_01x01_Socket", fp=FP_BAN, value="SENSE- banana (black)",
+         nets={"1": SN}, pos=(38.5, 67.5, 0),
+         fields={"LCSC": "C7419315", "MPN": "4 mm panel banana socket, M6 thread (check)"}),
+    dict(ref="J6", lib="Connector:Conn_01x01_Socket", fp=FP_BAN, value="SENSE+ banana (red)",
+         nets={"1": SP}, pos=(38.5 + 19.05, 67.5, 0),
+         fields={"LCSC": "C7419314", "MPN": "4 mm panel banana socket, M6 thread (check)"}),
+    dict(ref="J9", lib="Connector:Conn_01x01_Socket", fp=FP_BAN_BARE, value="SENSE- bare 4mm hole",
+         nets={"1": SN}, pos=(38.5, 77.5, 0), fields={}, bom=False),
+    dict(ref="J10", lib="Connector:Conn_01x01_Socket", fp=FP_BAN_BARE, value="SENSE+ bare 4mm hole",
+         nets={"1": SP}, pos=(38.5 + 19.05, 77.5, 0), fields={}, bom=False),
     dict(ref="J7", lib="Connector:Conn_Coaxial", fp=FP_BNC, value="BNC (SENSE)",
          nets={"1": SP, "2": SN}, pos=(20.0, 74.5, 180),
          fields={"LCSC": "C5172458", "MPN": "TE 1-1478035-0"}),
