@@ -11,7 +11,7 @@ One generic board, made 5 times, each populated with a different 2512 shunt.
   copper resistance are not measured.
 - Scope ground = SENSE− = PSU−. Never clip the scope ground to V+.
 - Outputs (all on SENSE+/SENSE−): 4 mm banana pair at 19.05 mm (multimeter, dual plug fits),
-  BNC (use 1x coax), red/black Keystone loops (probe hook + croc ground), 0.1" header,
+  BNC footprint (not populated in v1, see below), red/black Keystone loops (probe hook + croc ground), 0.1" header,
   and bare-copper croc tabs on the bottom edge.
 - Load side extras: croc tabs (V+ top, GND left, LOAD− right), M3 plated lug holes,
   0.1" headers (≤ 2 A), strain-relief hole pairs in front of the screw terminals
@@ -39,10 +39,18 @@ Note the 1 Ω board drops 1 V at 1 A, so it's best for MCU-level currents.
 | J1, J2 | 5.08 mm 2P screw terminal, Kefa KF128-5.08-2P (24 A) | 2 | 10 | C474952 |
 | J5 | Cliff FCR7350B PCB banana socket (black) | 1 | 5 | search LCSC for "FCR7350B" |
 | J6 | Cliff FCR7350R PCB banana socket (red) | 1 | 5 | search LCSC for "FCR7350R" |
-| J7 | TE 1-1478035-0 right-angle BNC | 1 | 5 | C5172458 |
+| J7 | ~~TE 1-1478035-0 right-angle BNC~~: **obsolete, leave empty on v1** | 0 | 0 | ~~C5172458~~ |
 | TP1 | Keystone 5010 test loop (red) | 1 | 5 | C2906765 |
 | TP2 | Keystone 5011 test loop (black) | 1 | 5 | C238127 |
 | J3, J4, J8 | 1×2 2.54 mm pin header | 3 | 15 (or snap from one 1×40 strip) | any |
+
+**BNC (J7):** the v1 footprint is for TE 1-1478035-0, which is now obsolete. Leave J7 empty
+and use TP1 + the S− tab with a probe in 1x mode. To bodge one in, solder a panel BNC or BNC
+pigtail into the J7 holes: centre to the square pad, shield to any of the four big holes.
+For v2, switch to the Amphenol RF B6252HB-NPP3G-50 (KiCad footprint
+`Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal`; Farnell 1076295, CPC CN20171).
+Its pinout is different, so it does not fit the v1 holes.
+The `fab/bom-*.csv` files still list the TE part for J7; drop that line when ordering.
 
 Not parts: M3 screws for the lug holes (optional) and M5 screws for the pegboard holes.
 Round quantities up to LCSC's minimum order. A couple of spare terminals and loops are cheap insurance.
