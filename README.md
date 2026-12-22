@@ -5,7 +5,7 @@ One generic board, made 5 times, each populated with a different 2512 shunt.
 This is **v2** (not yet ordered). The v1 boards that were ordered are tagged
 [`jlcpcb-order-20261210`](../../tree/jlcpcb-order-20261210). v2 swaps the expensive
 right-angle Cliff banana sockets for cheap panel-mount sockets plus a bare 4 mm hole pair,
-and has new copper: less resistance in V+, SENSE− under SENSE+ all the way from the shunt,
+and has new copper: less resistance in V+, SENSE− under SENSE+ between the shunt and the outputs,
 and room for the nut of the SENSE+ banana socket.
 
 ![front](docs/front.png)
