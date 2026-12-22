@@ -192,7 +192,7 @@ TAB_L = (W - 9.0, 17.0, W, 33.0)      # LOAD- right edge
 TAB_P = (65.0, 74.0, 75.0, H)         # SENSE+ bottom edge
 TAB_N = (W - 9.0, 69.0, W, H)         # SENSE- / scope ground, bottom-right corner
 sx, sy = SHUNT
-BOX = (17.0, 22.0, 41.0, 43.0)      # write-in rows (front, mirrored on back)
+BOX = (17.0, 22.0, 41.0, 43.0)      # write-in rows (front)
 ROWS = [("VALUE", 22.0, 28.4), ("mV/A", 29.3, 35.7), ("MAX A", 36.6, 43.0)]
 
 # ---------------------------------------------------------------- graphics
@@ -314,26 +314,25 @@ text(FS, "S+", 70.0, 72.6, 0.9, True)
 text(FS, "S-", W - 9.8, 74.4, 0.9, True, just="right")
 text(FS, "SCOPE GND", W - 9.8, 76.2, 0.9, True, just="right")
 
-# ---- back silk: write-in box + variant table + notes
+# ---- back silk: notes + variant table
 # On the back, "b" is the x position as seen when looking at the back side.
 def btext(s, b, y, size=0.9, bold=False, just="left"):
     return text(BS, s, W - b, y, size, bold, just=just)
 
 
-for lbl, y0, y1 in ROWS:
-    gfx_rect(BS, W - BOX[2], y0, W - BOX[0], y1, filled=True)
-    btext(lbl, BOX[0] - 0.8, (y0 + y1) / 2, 1.0, True, just="right")
-cols = [55.0, 61.5, 70.0, 75.0]
-ty = 22.0
+# The value is written on the front only, so that a board can't have two.
+btext("LOW-SIDE ONLY", 11.5, 24.0, 2.0, True)
+for i, s_ in enumerate(["Scope GND on SENSE-,", "which is PSU-.", "Never clip it to V+."]):
+    btext(s_, 11.5, 27.8 + i * 2.4, 1.3)
+for i, s_ in enumerate(["Fit a 2512 shunt in A.", "A+B in parallel for more", "power: 2x the value each.", "P = I^2 x R.  1oz copper."]):
+    btext(s_, 56.0, 23.4 + i * 2.4, 1.3)
+cols = [16.0, 29.0, 53.0, 65.0]
+ty = 37.6
 for b, h in zip(cols, ("R", "SCALE", "MAX", "LCSC")):
-    btext(h, b, ty, 0.8, True)
+    btext(h, b, ty, 1.5, True)
 for i, v in enumerate(VARIANTS):
     for b, s_ in zip(cols, (v[1], v[2], v[3], v[4])):
-        btext(s_, b, ty + 2.0 + i * 1.9, 0.8)
-notes = ["2512 shunt in pos A. A+B in parallel", "for more power (2x value each).",
-         "P = I^2 x R.  1oz copper.", "LOW-SIDE ONLY: scope gnd = SENSE-"]
-for i, s_ in enumerate(notes):
-    btext(s_, 55.0, 35.5 + i * 1.7, 0.8)
+        btext(s_, b, ty + 2.8 + i * 2.6, 1.5)
 btext("LOW-SIDE KELVIN SHUNT BREAKOUT v2", W / 2, 58.5, 1.3, True, just="center")
 btext("github.com/passcod/shunts", W / 2, 61.0, 1.0, just="center")
 text(BS, "PSU", 17.0, 18.0, 1.3, True)
