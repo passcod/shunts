@@ -10,9 +10,8 @@ import sys
 import pcbnew
 
 sys.path.insert(0, os.path.dirname(__file__))
-from design import (BAND, COMPONENTS, GND, H, LIB_FP, LN, M5_X, M5_Y,  # noqa: E402
-                    MEAS_TOP, MID_BOT, PROJECT, SHUNT, SN, SP, SPLIT_X,
-                    VARIANTS, VP, W)
+from design import (COMPONENTS, GND, H, LIB_FP, LN, PROJECT, SHUNT, SN,  # noqa: E402
+                    SP, VARIANTS, VP, W)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRJ = os.path.abspath(os.path.join(HERE, ".."))
@@ -125,146 +124,76 @@ for ref, (dx, dy) in {"R1": (0, -6.2), "J1": (0, 9.2), "J2": (0, 9.2 - 5.08), "J
     t.SetPosition(pcbnew.VECTOR2I(pos.x + pcbnew.FromMM(dx), pos.y + pcbnew.FromMM(dy)))
     t.SetTextAngle(pcbnew.EDA_ANGLE(0, pcbnew.DEGREES_T))
 
-# ---------------------------------------------------------------- zones
+# ---------------------------------------------------------------- copper
+# Tracks, vias and pours come from the router: see routes.txt.
+LAYERS = {"F": F, "B": B}
+POURED = (VP, GND, LN, SN)
 
 
-def zone(net, layer, pts, priority=0, keepout=False, thermal=True, min_w=0.25):
+def at(words):
+    """Points from routes.txt, which is in sheet coordinates."""
+    f = [pcbnew.FromMM(float(x)) for x in words]
+    return [pcbnew.VECTOR2I(x, y) for x, y in zip(f[::2], f[1::2])]
+
+
+def pour(net, layer, rank, pts):
     z = pcbnew.ZONE(board)
     z.SetLayer(layer)
-    poly = pcbnew.SHAPE_LINE_CHAIN()
+    z.SetNet(nets[net])
+    z.SetAssignedPriority(rank)
+    o = z.Outline()
+    o.NewOutline()
     for p in pts:
-        poly.Append(P(*p))
-    poly.SetClosed(True)
-    z.Outline().AddOutline(poly)
-    if keepout:
-        z.SetIsRuleArea(True)
-        z.SetDoNotAllowCopperPour(True)
-        z.SetDoNotAllowVias(False)
-        z.SetDoNotAllowTracks(False)
-        z.SetDoNotAllowPads(False)
-        z.SetDoNotAllowFootprints(False)
-    else:
-        z.SetNet(nets[net])
-        z.SetAssignedPriority(priority)
-        z.SetMinThickness(pcbnew.FromMM(min_w))
-        z.SetLocalClearance(pcbnew.FromMM(0.4))
-        z.SetPadConnection(pcbnew.ZONE_CONNECTION_THT_THERMAL if thermal else pcbnew.ZONE_CONNECTION_FULL)
-        z.SetThermalReliefGap(pcbnew.FromMM(0.5))
-        z.SetThermalReliefSpokeWidth(pcbnew.FromMM(1.6))
-        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        o.Append(p.x, p.y)
+    z.SetMinThickness(pcbnew.FromMM(0.25))
+    z.SetLocalClearance(pcbnew.FromMM(0.4))
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THT_THERMAL)
+    z.SetThermalReliefGap(pcbnew.FromMM(0.5))
+    z.SetThermalReliefSpokeWidth(pcbnew.FromMM(1.6))
+    z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+    if net in POURED:  # SENSE+ has only its croc tab, which stays square
+        z.SetCornerSmoothingType(pcbnew.ZONE_SETTINGS.SMOOTHING_FILLET)
+        z.SetCornerRadius(pcbnew.FromMM(1.0))
     board.Add(z)
     return z
 
 
-def rect(x0, y0, x1, y1):
-    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+z = None
+for line in open(os.path.join(HERE, "routes.txt")):
+    w = line.split()
+    if w[0] == "SEG":
+        t = pcbnew.PCB_TRACK(board)
+        a, b = at(w[4:])
+        t.SetStart(a)
+        t.SetEnd(b)
+        t.SetWidth(pcbnew.FromMM(float(w[3])))
+        t.SetLayer(LAYERS[w[2]])
+        t.SetNet(nets[w[1]])
+        board.Add(t)
+    elif w[0] == "VIA":
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(at(w[2:])[0])
+        v.SetWidth(pcbnew.FromMM(0.8))
+        v.SetDrill(pcbnew.FromMM(0.4))
+        v.SetNet(nets[w[1]])
+        board.Add(v)
+    elif w[0] == "AREA":
+        z = pour(w[1], LAYERS[w[2]], int(w[3]), at(w[4:]))
+    elif w[0] == "VOID":
+        o = z.Outline()
+        o.NewHole()
+        for p in at(w[1:]):
+            o.Append(p.x, p.y, -1, o.HoleCount(0) - 1)
 
-
-for L in (F, B):
-    zone(VP, L, rect(0, 0, W, BAND), priority=0)
-    zone(GND, L, rect(0, BAND, SPLIT_X, MID_BOT), priority=1)
-    zone(LN, L, rect(SPLIT_X, BAND, W, MID_BOT), priority=2)
-    # Kelvin: no pour between the shunt pads / along the sense pair, so the
-    # power copper only meets the force pads on their outer and end faces.
-    sx, sy = SHUNT
-    zone(None, L, rect(sx - 2.35, sy - 6, sx + 2.35, MID_BOT + 0.5), keepout=True)
-
-# SENSE- measurement plane on the back, sense tabs at the bottom edge
-zone(SN, B, rect(0, MEAS_TOP, W, H), priority=0)
 # Croc-clip tabs: exposed copper on both sides, deep enough for clip teeth.
 TAB_V = (41.0, 0.0, 55.0, 6.0)        # V+ top edge
 TAB_G = (0.0, 17.0, 9.0, 33.0)        # GND left edge
 TAB_L = (W - 9.0, 17.0, W, 33.0)      # LOAD- right edge
 TAB_P = (65.0, 74.0, 75.0, H)         # SENSE+ bottom edge
 TAB_N = (W - 9.0, 69.0, W, H)         # SENSE- / scope ground, bottom-right corner
-for L in (F, B):
-    zone(SP, L, rect(*TAB_P), priority=5)
-zone(SN, F, rect(*TAB_N), priority=5)
-
-# ---------------------------------------------------------------- tracks
-
-
-def track(net, layer, pts, w=0.4):
-    for a, b in zip(pts, pts[1:]):
-        t = pcbnew.PCB_TRACK(board)
-        t.SetStart(P(*a))
-        t.SetEnd(P(*b))
-        t.SetWidth(pcbnew.FromMM(w))
-        t.SetLayer(layer)
-        t.SetNet(nets[net])
-        board.Add(t)
-
-
-def via(net, x, y, d=0.8, drill=0.4):
-    v = pcbnew.PCB_VIA(board)
-    v.SetPosition(P(x, y))
-    v.SetWidth(pcbnew.FromMM(d))
-    v.SetDrill(pcbnew.FromMM(drill))
-    v.SetNet(nets[net])
-    board.Add(v)
-
-
 sx, sy = SHUNT
-XN, XP = sx - 0.7, sx + 0.7     # sense pair x
-YBUS = 56.0
-# pad2 (SENSE+) is on the LOAD- side (right, x = sx+2.35); pad3 (SENSE-) on the GND side
-track(SP, F, [(sx + 1.75, sy), (XP, sy), (XP, YBUS)])
-track(SN, F, [(sx - 1.75, sy), (XN, sy), (XN, 54.0)])
-via(SN, XN, 54.0)
-# SENSE+ bus to every output
-bnc = fps["J7"].GetPosition()
-track(SP, F, [(20.0, 74.5), (20.0, YBUS), (86.0, YBUS), (90.0, YBUS), (90.0, 62.0)])
-track(SP, F, [(57.55, YBUS), (57.55, 77.5)])
-track(SP, F, [(72.0, YBUS), (72.0, 64.0), (70.0, 76.0)])
-for x in (67.0, 73.0):
-    via(SP, x, 75.5)
-for x in (W - 7.0, W - 2.0):
-    via(SN, x, 70.5)
-
-# ---------------------------------------------------------------- stitching vias
-avoid = []  # (x0,y0,x1,y1) board-local
-
-
-def bbox_local(fp, margin):
-    fp.BuildCourtyardCaches()
-    cy = fp.GetCourtyard(F)
-    bb = cy.BBox() if cy.OutlineCount() else fp.GetBoundingBox(False, False)
-    return (pcbnew.ToMM(bb.GetLeft()) - OX - margin, pcbnew.ToMM(bb.GetTop()) - OY - margin,
-            pcbnew.ToMM(bb.GetRight()) - OX + margin, pcbnew.ToMM(bb.GetBottom()) - OY + margin)
-
-
-for fp in fps.values():
-    avoid.append(bbox_local(fp, 0.9))
 BOX = (17.0, 22.0, 41.0, 43.0)      # write-in rows (front, mirrored on back)
 ROWS = [("VALUE", 22.0, 28.4), ("mV/A", 29.3, 35.7), ("MAX A", 36.6, 43.0)]
-ROW_LBL = (9.5, 22.0, 17.0, 43.0)   # row labels left of the box
-BACK_TBL = (13.0, 20.5, 42.0, 43.0)      # write-in box (front) and back
-TEXT_R = (54.0, 21.5, 88.0, 50.0)   # instructions block
-avoid += [TAB_V, TAB_G, TAB_L, BOX, ROW_LBL, TEXT_R, BACK_TBL, (sx - 5.5, sy - 7, sx + 5.5, MID_BOT + 1)]
-
-
-def free(x, y):
-    return all(not (a <= x <= c and b <= y <= d) for a, b, c, d in avoid)
-
-
-def stitch(net, x0, y0, x1, y1, pitch=3.0):
-    y = y0
-    while y <= y1 + 1e-6:
-        x = x0
-        while x <= x1 + 1e-6:
-            if free(x, y):
-                via(net, x, y)
-            x += pitch
-        y += pitch
-
-
-stitch(VP, 2.0, 2.0, W - 2.0, BAND - 2.0, pitch=3.0)
-stitch(GND, 2.0, BAND + 2.0, SPLIT_X - 2.0, MID_BOT - 1.5)
-stitch(LN, SPLIT_X + 2.0, BAND + 2.0, W - 2.0, MID_BOT - 1.5)
-# dense via fence right next to the force pads (outer side)
-for yy in (sy - 3.2, sy - 1.6, sy, sy + 1.6, sy + 3.2):
-    via(GND, sx - 5.6, yy)
-    via(LN, sx + 5.6, yy)
 
 # ---------------------------------------------------------------- graphics
 
